@@ -1,28 +1,10 @@
 ---
 
-- name: .aws folder
-  file:
-    dest: "/Users/{{ user }}/.aws"
-    state: directory
-
-- name: .aws/config
-  template:
-    src: "templates/config.j2"
-    dest: "/Users/{{ user }}/.aws/config"
-    owner: "{{ user }}"
-  when: "'aws-config' in ansible_run_tags"
+# See README.md in this role for how aws-vault is meant to be configured.
+# ~/.aws/config is deliberately not managed here.
+- name: aws-vault | brew install
+  homebrew:
+    name: aws-vault
+    state: latest
   tags:
-    - aws-config
-
-# https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
-# Download, `cd ~` and then run `installer -pkg Downloads/AWSCLIV2.pkg -target CurrentUserHomeDirectory -applyChoiceChangesXML awscli.xml`
-- name: AWS CLI xml config
-  template:
-    src: awscli.xml.j2
-    dest: "/Users/{{ user }}/awscli.xml"
-    mode: '644'
-  vars:
-     aws_cli_location: "/Users/joni.hamalainen/awscli2"
-  tags:
-    - aws-cli
-
+    - brew-latest

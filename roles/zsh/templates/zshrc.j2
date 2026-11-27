@@ -150,6 +150,9 @@ if is_non_agentish_invocation; then
   alias bap="bat package.json"
   alias enis='aws ec2 describe-network-interfaces --output table --filters "Name=status,Values=in-use" --query "NetworkInterfaces[].{eni: NetworkInterfaceId, attached: Attachment.Status, vpc: VpcId, az: AvailabilityZone, subnet: SubnetId, type: InterfaceType, privateIp: PrivateIpAddress, publicIp: Association.PublicIp, nGroups: Groups.length(@)}"'
   alias npmaws="npm run aws-login"
+  alias awx='aws-vault exec'
+  # Locks so parallel credential_process calls (cdk, terraform) open one SSO browser tab, not one per process
+  export AWS_VAULT_PARALLEL_SAFE=true
   alias mise-zsh='eval "$(mise activate zsh)"'
   # awk '/pattern/,0' starts printing from first match until EOF
   alias check-vpn="scutil --dns | awk '/scoped queries/,0' | grep -B4 if_index"
@@ -158,9 +161,10 @@ if is_non_agentish_invocation; then
   alias jira-login="acli jira auth login --web"
   alias ss=skillshare
   alias ssls="skillshare list"
+  alias ghonfig="nvim ~/.config/ghostty/config"
 
-  # autojump
-  [[ -s $HOMEBREW_PREFIX/etc/profile.d/autojump.sh ]] && . $HOMEBREW_PREFIX/etc/profile.d/autojump.sh
+  # zoxide (z, zi)
+  command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
 
 
   # Prompt, configure in ~/.config/starship.toml

@@ -5,59 +5,28 @@
   tags:
     - brew
 
-- name: nvim dirs
-  file: state=directory path="{{ item }}"
-  loop:
-    - "{{ nvim_config_dir }}"
-    - "{{ nvim_data_dir }}"
-    - "{{ nvim_lua_dir }}"
-
-# Moved cloning to init.vim as Lua block
-#- name: paq from GitHub
-#  ansible.builtin.git:
-#    repo: git@github.com:savq/paq-nvim.git
-#    dest: "{{ nvim_data_dir }}/site/pack/paqs/start/paq-nvim"
-#    depth: 1
-
-- name: vimrc symlink
+- name: ~/.config
   file:
-    src:  "{{ playbook_dir }}/files/init.vim"
-    dest: "{{ nvim_config_dir }}/init.vim"
-    state: link
+    path: "/Users/{{ user }}/.config"
+    state: directory
+
+# Whole directory, so the vim.pack lockfile written by nvim lands in this repo
+- name: nvim config directory from this repo
+  import_tasks: "{{ playbook_dir }}/tasks/link-with-backup.yml"
+  vars:
+    link_src: "{{ playbook_dir }}/files/nvim"
+    link_dest: "{{ nvim_config_dir }}"
+
+# The paq plugin manager is gone; its plugins lived here
+- name: remove old paq plugin directory
+  file:
+    path: "{{ nvim_paq_dir }}"
+    state: absent
+
+# vim.pack installs plugins on first run and prints "Installing plugins" only when it does work
+- name: install nvim plugins headlessly
+  command: "{{ brew_prefix }}/bin/nvim --headless +qa"
+  register: nvim_install
+  changed_when: "'Installing plugins' in (nvim_install.stdout + nvim_install.stderr)"
   tags:
-    - vimrc
-
-#- name: plugins.lua
-#  template: src=plugins.lua.j2 dest="{{ nvim_lua_dir }}/plugins.lua"
-#  tags: vimrc
-
-
-# - name: Install plugins
-#   command: nvim --headless -u NONE -c 'lua require("plugins")'
-#   register: install
-#   changed_when: "install.stderr != ' Paq: Nothing to install'"
-#   tags: vimrc
-
-# - debug: var=install
-
-
-  #     global
-  # List of directories to be searched for these runtime files:
-  #   filetype.vim  filetypes by file name |new-filetype|
-  #   scripts.vim filetypes by file contents |new-filetype-scripts|
-  #   autoload/ automatically loaded scripts |autoload-functions|
-  #   colors/ color scheme files |:colorscheme|
-  #   compiler/ compiler files |:compiler|
-  #   doc/    documentation |write-local-help|
-  #   ftplugin/ filetype plugins |write-filetype-plugin|
-  #   indent/ indent scripts |indent-expression|
-  #   keymap/ key mapping files |mbyte-keymap|
-  #   lang/   menu translations |:menutrans|
-  #   menu.vim  GUI menus |menu.vim|
-  #   pack/   packages |:packadd|
-  #   plugin/ plugin scripts |write-plugin|
-  #   print/  files for printing |postscript-print-encoding|
-  #   rplugin/  |remote-plugin| scripts
-  #   spell/  spell checking files |spell|
-  #   syntax/ syntax files |mysyntaxfile|
-  #   tutor/  tutorial files |:Tutor|
+    - plugins

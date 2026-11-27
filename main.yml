@@ -75,6 +75,7 @@
   roles:
     - role: aws
       tags: aws
+    # Use `--tags zshrc` for config changes, which avoids the need for sudo (`--tags zsh` includes the default-shell task)
     - role: zsh
       tags: zsh
     - role: mise

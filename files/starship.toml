@@ -1,0 +1,89 @@
+# Managed by snurppa-ansible (roles/zsh), symlinked to ~/.config/starship.toml. Edit here.
+# Based on `starship preset pure-preset`. Local changes on top of it:
+#   - `$container`, `$aws`, `$java`, `$maven`, `$nodejs`, `$bun` added to `format`; [container] has a Nerd Font symbol
+#   - [aws] symbol set to the Nerd Font AWS logo
+#   - [git_status]: starship default format (not pure's `*` dirty flag), pink style, `≡` for stash
+#   - [git_branch] is a Solarized chip (base02 background, violet glyph, cyan name)
+#   - [directory] repo_root_style: bold violet for the git repo root
+#   - [git_state], [jj_bookmark], [python] use `bright-cyan`: pure's `bright-black` is invisible in Solarized Dark
+# To try another preset: `starship preset <name> -o files/starship.toml`, then reapply the changes above.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$container\
+$aws\
+$cmd_duration\
+$line_break\
+$python\
+$java\
+$maven\
+$nodejs\
+$bun\
+$character"""
+
+[aws]
+# Nerd Font AWS logo (U+E7AD); Ghostty bundles Nerd Font symbols
+symbol = " "
+
+[container]
+# Nerd Font container glyph (U+F4B7); only shown when the shell runs inside a container
+symbol = " "
+
+[directory]
+style = "blue"
+repo_root_style = "bold #6c71c4"
+
+[character]
+success_symbol = "[❯](purple)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](green)"
+
+[git_branch]
+# Chip on Solarized base02: violet glyph, cyan branch name
+format = "[ [$symbol](bg:#073642 fg:#6c71c4)[$branch ](bg:#073642 fg:#2aa198)]($style)"
+symbol = " "
+style = "bg:#073642"
+# Previous grey version: format = "[ $symbol$branch ]($style)", style = "bg:#073642 fg:#93a1a1"
+
+[git_status]
+# Default format, only the stash symbol and colour changed
+style = "bold 218"
+stashed = "≡"
+
+[git_state]
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+style = "bright-cyan"
+
+[cmd_duration]
+format = "[$duration]($style) "
+style = "yellow"
+
+[jj_bookmark]
+format = "[$bookmark(@$remote)$diverged( \\(+$overflow_count others\\))]($style)"
+style = "bright-cyan"
+
+[jj_status]
+format = "[[(*$all)](218)]($style)"
+style = "cyan"
+conflicted = "​"
+description_empty = ""
+description_present = ""
+hidden = "​"
+immutable = "​"
+added = "​"
+copied = ""
+deleted = "​"
+modified = "​"
+renamed = "​"
+
+[python]
+format = "[$virtualenv]($style) "
+style = "bright-cyan"
+detect_extensions = []
+detect_files = []
