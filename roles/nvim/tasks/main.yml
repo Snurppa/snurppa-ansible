@@ -5,6 +5,12 @@
   tags:
     - brew
 
+# nvim-treesitter (main) compiles parsers with this
+- name: brew install tree-sitter-cli
+  homebrew: name=tree-sitter-cli state=present
+  tags:
+    - brew
+
 - name: ~/.config
   file:
     path: "/Users/{{ user }}/.config"
@@ -28,5 +34,15 @@
   command: "{{ brew_prefix }}/bin/nvim --headless +qa"
   register: nvim_install
   changed_when: "'Installing plugins' in (nvim_install.stdout + nvim_install.stderr)"
+  tags:
+    - plugins
+
+# ts.install() is async, so wait for it; already-installed parsers make it a no-op
+- name: install treesitter parsers
+  command: >-
+    {{ brew_prefix }}/bin/nvim --headless
+    +"lua require('nvim-treesitter').install(require('ts_langs')):wait(300000)" +qa
+  register: ts_install
+  changed_when: "'Installed' in (ts_install.stdout + ts_install.stderr)"
   tags:
     - plugins
