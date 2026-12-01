@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.cleanup.{{ item.name }}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/find</string>
+    <string>{{ item.path | expanduser }}</string>
+    <string>-type</string>
+    <string>f</string>
+    <string>-mtime</string>
+    <string>+{{ item.older_than_days }}</string>
+    <string>-delete</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>{{ item.hour | default(10) }}</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+</dict>
+</plist>

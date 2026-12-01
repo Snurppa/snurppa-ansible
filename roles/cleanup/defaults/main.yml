@@ -1,0 +1,12 @@
+---
+
+# One LaunchAgent per job (local.cleanup.<name>): deletes files under `path` older than
+# `older_than_days`, daily at `hour` (default 10). Deletion is permanent (no Trash).
+# `state: absent` unloads the job and removes its plist (only `name` is needed then).
+cleanup_jobs:
+  - name: screenshots
+    path: ~/Screenshots
+    older_than_days: 30
+  - name: downloads
+    path: ~/Downloads
+    older_than_days: 90

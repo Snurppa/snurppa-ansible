@@ -1,0 +1,39 @@
+---
+
+- name: Validate cleanup jobs
+  assert:
+    that:
+      - item.name is match('^[a-z0-9-]+$')
+      - (item.path | expanduser) is match('^/Users/' ~ user ~ '/.+')
+      - item.older_than_days | int > 0
+    quiet: true
+  loop: "{{ cleanup_present }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: LaunchAgents directory
+  file: path="/Users/{{ user }}/Library/LaunchAgents" state=directory mode=0755
+
+- name: Cleanup LaunchAgents
+  template:
+    src: job.plist.j2
+    dest: "/Users/{{ user }}/Library/LaunchAgents/local.cleanup.{{ item.name }}.plist"
+    mode: "0644"
+    validate: plutil -lint %s
+  loop: "{{ cleanup_present }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Reload cleanup agents
+
+# `removes` skips the task when the plist is already gone, which keeps it idempotent
+- name: Remove absent cleanup LaunchAgents
+  shell: |
+    launchctl bootout gui/$(id -u)/local.cleanup.{{ item.name }} 2>/dev/null
+    rm {{ plist }}
+  args:
+    removes: "{{ plist }}"
+  vars:
+    plist: "/Users/{{ user }}/Library/LaunchAgents/local.cleanup.{{ item.name }}.plist"
+  loop: "{{ cleanup_absent }}"
+  loop_control:
+    label: "{{ item.name }}"

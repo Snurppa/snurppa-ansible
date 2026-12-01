@@ -1,0 +1,4 @@
+---
+
+- name: Restart SystemUIServer
+  command: killall SystemUIServer

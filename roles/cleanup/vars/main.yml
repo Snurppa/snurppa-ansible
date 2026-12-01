@@ -1,0 +1,5 @@
+---
+
+# `state` is optional, so check `defined` first (Ansible's undefined is strict)
+cleanup_absent: "{{ cleanup_jobs | selectattr('state', 'defined') | selectattr('state', 'eq', 'absent') | list }}"
+cleanup_present: "{{ cleanup_jobs | difference(cleanup_absent) }}"

@@ -1,0 +1,9 @@
+---
+
+# bootout fails when an agent isn't loaded yet, which is fine
+- name: Reload cleanup agents
+  shell: |
+    for f in ~/Library/LaunchAgents/local.cleanup.*.plist; do
+      launchctl bootout gui/$(id -u) "$f" 2>/dev/null
+      launchctl bootstrap gui/$(id -u) "$f"
+    done
