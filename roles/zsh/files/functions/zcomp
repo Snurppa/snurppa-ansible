@@ -1,0 +1,11 @@
+# Install a zsh completion read from stdin: <cmd> completions zsh | zcomp <name>
+local name=$1
+local dir=~/.local/share/zsh/site-functions
+if [[ -z $name || -t 0 ]]; then
+  print -u2 "usage: <cmd> --completions zsh | zcomp <name>"
+  return 1
+fi
+mkdir -p $dir
+cat > $dir/_$name
+rm -f ~/.zcompdump*
+print "wrote $dir/_$name (run: exec zsh)"
