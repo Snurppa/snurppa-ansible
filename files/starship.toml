@@ -1,6 +1,6 @@
 # Managed by snurppa-ansible (roles/zsh), symlinked to ~/.config/starship.toml. Edit here.
 # Based on `starship preset pure-preset`. Local changes on top of it:
-#   - `$container`, `$aws`, `$java`, `$maven`, `$nodejs`, `$bun` added to `format`; [container] has a Nerd Font symbol
+#   - `$container`, `$aws`, `$java`, `$nodejs`, `$bun` added to `format` (first line); [container] has a Nerd Font symbol; java/nodejs/bun formats drop "via"
 #   - [aws] symbol set to the Nerd Font AWS logo
 #   - [git_status]: starship default format (not pure's `*` dirty flag), pink style, `≡` for stash
 #   - [git_branch] is a Solarized chip (base02 background, violet glyph, cyan name)
@@ -18,18 +18,27 @@ $git_state\
 $git_status\
 $container\
 $aws\
+$java\
+$nodejs\
+$bun\
 $cmd_duration\
 $line_break\
 $python\
-$java\
-$maven\
-$nodejs\
-$bun\
 $character"""
 
 [aws]
 # Nerd Font AWS logo (U+E7AD); Ghostty bundles Nerd Font symbols
 symbol = " "
+
+# Default formats start with "via "; dropped to match the rest of the prompt
+[java]
+format = "[$symbol($version )]($style)"
+
+[nodejs]
+format = "[$symbol($version )]($style)"
+
+[bun]
+format = "[$symbol($version )]($style)"
 
 [container]
 # Nerd Font container glyph (U+F4B7); only shown when the shell runs inside a container
