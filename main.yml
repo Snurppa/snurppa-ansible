@@ -62,6 +62,8 @@
     - import_tasks: tasks/graalvm.yml
       when: graalvm.enabled
       tags: graalvm
+    - import_tasks: tasks/macos.yml
+      tags: macos
     - import_tasks: tasks/npmrc.yml
       tags: npmrc
     - import_tasks: tasks/uv.yml
@@ -72,6 +74,9 @@
 #      tags: xbar
     - import_tasks: tasks/system-check.yml
       tags: check
+  handlers:
+    - name: Restart SystemUIServer
+      command: killall SystemUIServer
   roles:
     - role: aws
       tags: aws

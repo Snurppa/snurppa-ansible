@@ -87,7 +87,6 @@ Only generic, personal AI tool config is bootstrapped from here (`--tags ai`). E
 - macOS settings
 -- Change Mission control bindings for Ctrl+&larr; & Ctrl+&rarr;: Keyboard -> Shortcuts -> Mission Control
 -- Remove Cmd+Shift+A "Open man page" keyboard shortcut from Services section
--- Set Screenshots location `defaults write com.apple.screencapture location ~/Screenshots`
 - https://adoptopenjdk.net/
 
 # Hints
