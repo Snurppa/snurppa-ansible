@@ -1,18 +1,44 @@
 {
-  "attribution": false,
-  "model": "sonnet",
-  "outputStyle": "Concise",
   "env": {
     "GIT_CONFIG_COUNT": "1",
     "GIT_CONFIG_KEY_0": "commit.gpgsign",
     "GIT_CONFIG_VALUE_0": "false"
   },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "model": "sonnet",
+  "outputStyle": "Concise",
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": false,
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "*.atlassian.com"
+      ]
+    },
     "filesystem": {
       "denyRead": [
         "~/.aws/sso"
+      ]
+    },
+    "credentials": {
+      "files": [
+        {
+          "path": "~/.aws/credentials",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.config/gh/hosts.yml",
+          "mode": "mask",
+          "injectHosts": [
+            "api.github.com"
+          ]
+        }
       ]
     },
     "excludedCommands": [
@@ -25,26 +51,18 @@
       "acli jira workitem edit *",
       "acli confluence page view *",
       "acli jira auth status"
-    ],
-    "network": {
-      "allowedDomains": [
-        "github.com",
-        "api.github.com",
-        "*.atlassian.com"
-      ]
-    },
-    "credentials": {
-      "files": [
-        { "path": "~/.aws/credentials", "mode": "deny" },
-        { "path": "~/.config/gh/hosts.yml", "mode": "mask", "injectHosts": ["api.github.com"] }
-      ]
-    }
+    ]
   },
   "modelSettings": {
     "claude-sonnet-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium",
+      "autoCompactWindow": 500000
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": 500000
     }
   },
+  "idleCompaction": false,
   "tui": "fullscreen",
   "theme": "dark"
 }
