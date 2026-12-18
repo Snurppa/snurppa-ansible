@@ -1,0 +1,12 @@
+keybind = global:super+ctrl+t=toggle_visibility
+theme = iTerm2 Solarized Dark
+font-size = 14
+font-thicken = true
+
+# Solarized's default text (base0 #839496) is low-contrast by design.
+# Brighter default text (Solarized base2):
+foreground = #eee8d5
+# Lift any text that is too close to its background up to this contrast ratio (1-21):
+minimum-contrast = 4.5
+# Alternative: swap the theme for a brighter one, e.g. `theme = Builtin Solarized Dark`,
+# `theme = Catppuccin Mocha` (list: `ghostty +list-themes`)

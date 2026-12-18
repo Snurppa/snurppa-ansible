@@ -92,6 +92,10 @@
       tags: [claude, ai]
     - role: cursor
       tags: [cursor, ai]
+    - role: ghostty
+      tags: ghostty
+    - role: hunk
+      tags: hunk
     - role: nvim
       tags: vim, nvim
     - role: vscodium

@@ -1,0 +1,12 @@
+---
+
+- name: ~/.config/hunk
+  file:
+    path: "/Users/{{ user }}/.config/hunk"
+    state: directory
+
+- name: hunk config from this repo
+  import_tasks: "{{ playbook_dir }}/tasks/link-with-backup.yml"
+  vars:
+    link_src: "{{ playbook_dir }}/files/hunk-config.toml"
+    link_dest: "/Users/{{ user }}/.config/hunk/config.toml"

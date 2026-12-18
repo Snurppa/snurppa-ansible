@@ -1,0 +1,17 @@
+---
+
+- name: ~/.config
+  file:
+    path: "/Users/{{ user }}/.config"
+    state: directory
+
+- name: ~/.config/ghostty
+  file:
+    path: "/Users/{{ user }}/.config/ghostty"
+    state: directory
+
+- name: ghostty config from this repo
+  import_tasks: "{{ playbook_dir }}/tasks/link-with-backup.yml"
+  vars:
+    link_src: "{{ playbook_dir }}/files/ghostty-config"
+    link_dest: "/Users/{{ user }}/.config/ghostty/config"
