@@ -1,0 +1,10 @@
+# enis [aws ec2 describe-network-interfaces args]: list ENIs as an aligned table, sorted by type.
+# Extra args go to aws, e.g. enis --filters Name=status,Values=in-use
+#                            enis --filters Name=vpc-id,Values=vpc-123
+
+enis() {
+  { printf 'TYPE\tSTATUS\tAZ\tPRIVATE_IP\tPUBLIC_IP\tSGS\tSUBNET\tENI\tDESCRIPTION\n'
+    aws ec2 describe-network-interfaces "$@" --output text \
+      --query "sort_by(NetworkInterfaces,&InterfaceType)[].[InterfaceType,Status,AvailabilityZone,PrivateIpAddress,Association.PublicIp || '-',join(',',Groups[].GroupId) || '-',SubnetId,NetworkInterfaceId,Description || '-']"
+  } | column -t -s $'\t'
+}

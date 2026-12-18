@@ -148,7 +148,6 @@ if is_non_agentish_invocation; then
   alias json="jless"
   alias yless="jless --yaml"
   alias bap="bat package.json"
-  alias enis='aws ec2 describe-network-interfaces --output table --filters "Name=status,Values=in-use" --query "NetworkInterfaces[].{eni: NetworkInterfaceId, attached: Attachment.Status, vpc: VpcId, az: AvailabilityZone, subnet: SubnetId, type: InterfaceType, privateIp: PrivateIpAddress, publicIp: Association.PublicIp, nGroups: Groups.length(@)}"'
   alias npmaws="npm run aws-login"
   alias awx='aws-vault exec'
   # Locks so parallel credential_process calls (cdk, terraform) open one SSO browser tab, not one per process
