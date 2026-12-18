@@ -1,0 +1,13 @@
+# gwtrmb [git worktree remove flags] <name-or-branch-fragment>
+# Like `git worktree remove` (omz: gwtrm), but takes a branch/dir fragment instead of a path.
+# Matching logic lives in gwt-resolve (shared with gwtcd). The last argument is the fragment;
+# everything before it (e.g. --force) is passed through to git.
+
+gwtrmb() {
+  emulate -L zsh
+  (( $# )) || { echo "usage: gwtrmb [--force] <name-or-branch-fragment>" >&2; return 1 }
+
+  local dir
+  dir=$(gwt-resolve "${@[-1]}") || return 1
+  git worktree remove "${@[1,-2]}" "$dir"
+}
