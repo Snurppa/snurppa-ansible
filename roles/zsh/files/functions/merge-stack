@@ -58,6 +58,13 @@ merge-stack() {
   }
   trap 'unfunction _ms_run _ms_build_stack 2>/dev/null' EXIT
 
+  _ms_run "git fetch origin" || {
+    print -P "%F{red}git fetch failed. Aborting.%f" >&2; return 1
+  }
+  _ms_run "git checkout $TARGET && git pull --ff-only origin $TARGET" || {
+    print -P "%F{red}Could not fast-forward local $TARGET from origin. Aborting.%f" >&2; return 1
+  }
+
   _ms_build_stack || return 1
 
   if $PRINT_STACK_ONLY; then
@@ -73,6 +80,25 @@ merge-stack() {
     print "  $b"
   done
   echo
+
+  # Preflight: every branch needs a PR and must match its origin counterpart.
+  local b local_sha remote_sha preflight_ok=true
+  for b in $STACK; do
+    if ! gh pr view "$b" --json number >/dev/null 2>&1; then
+      print -P "%F{red}Preflight: $b has no PR.%f" >&2
+      preflight_ok=false
+    fi
+    local_sha=$(git rev-parse --verify -q "refs/heads/$b")
+    remote_sha=$(git rev-parse --verify -q "refs/remotes/origin/$b")
+    if [[ -z "$remote_sha" ]]; then
+      print -P "%F{red}Preflight: $b has no origin/$b.%f" >&2
+      preflight_ok=false
+    elif [[ "$local_sha" != "$remote_sha" ]]; then
+      print -P "%F{red}Preflight: local $b differs from origin/$b.%f" >&2
+      preflight_ok=false
+    fi
+  done
+  $preflight_ok || return 1
 
   local i current next
   for i in $(seq 1 ${#STACK}); do
