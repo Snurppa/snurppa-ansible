@@ -54,6 +54,11 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   callback = function() vim.hl.on_yank() end,
 })
 
+-- :Mkdir creates the current file's missing parent directories (mkdir -p), then :w works
+vim.api.nvim_create_user_command("Mkdir", function()
+  vim.fn.mkdir(vim.fn.expand("%:p:h"), "p")
+end, { desc = "mkdir -p the current file's directory" })
+
 -- Plugins (vim.pack, built into Neovim 0.12+)
 vim.pack.add({
   "https://github.com/rmehri01/onenord.nvim",
