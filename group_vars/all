@@ -52,5 +52,6 @@ brew_casks:
   - spotify
   - flux
   - sublime-text
+  - maccy
 #  - licecap
 #  - wireshark
