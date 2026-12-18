@@ -3,6 +3,15 @@
 Installs [aws-vault](https://github.com/ByteNess/aws-vault) (ByteNess fork, brew latest).
 `~/.aws/config` is **not** managed by ansible: accounts and roles change too often.
 
+## Day to day
+
+1. `asp acme-dev`: pick the profile (sets `AWS_PROFILE`, the prompt shows it).
+2. Run the tool as usual: `cdk synth`, `aws s3 ls`, `terraform plan`.
+3. If asked, sign in in the browser and/or unlock the Keychain (password or Touch ID). Nothing else.
+
+Never `aws sso login` or `asp <profile> login`. One login covers every role assigned to you, so a wrong
+profile name is silent prod access: check the prompt.
+
 ## Why aws-vault
 
 `aws sso login` leaves your login token in a plain file (`~/.aws/sso/`) that any program running as you can read.
@@ -56,10 +65,6 @@ sequenceDiagram
     CLI->>S3: signed ListBuckets request
 ```
 
-- Prod needs no prompt: one login covers every role assigned to you. A typo in `--profile` is prod access.
-- `asp <profile>` (oh-my-zsh) is fine, it only sets `AWS_PROFILE`. Avoid `asp <profile> login`: it runs
-  `aws sso login`. The first command that needs credentials opens the browser anyway.
-
 ## Profile layout
 
 The CLI checks `sso_*` before `credential_process`, so a profile with `sso_*` keys makes it use its own
@@ -86,24 +91,18 @@ region = eu-west-1
 Role chaining: `source_profile = acme-dev-sso` + `role_arn` on a `-sso` profile (it needs `role_arn`, or you
 get the source role's credentials), plus a `credential_process` twin.
 
-## Usage
+## `awx`: the exception
 
-**Default: use the tools as before**, with the twin profile: `aws --profile acme-dev ...` or
-`AWS_PROFILE=acme-dev cdk deploy` (`asp acme-dev` works too). The tool calls aws-vault itself when it needs
-credentials, so nothing changes in your habits and nothing needs wrapping.
+`awx <profile>-sso -- <cmd>` (alias for `aws-vault exec`) gives one command its credentials as environment
+variables. Use the `-sso` profile, not the twin. Reach for it when a tool ignores profiles, for a subshell with
+credentials, or to hand an agent a narrow role: `awx --server acme-agent-sso -- claude`.
 
-**`awx <profile>-sso -- <cmd>`** (alias for `aws-vault exec`) is the exception. It hands one command its credentials
-as environment variables. Use the `-sso` profile, not the twin (the twin would call aws-vault a second time).
-
-| | `aws --profile <twin>` (default) | `awx <profile>-sso -- cmd` |
+| | normal (`asp` + tool, twin profile) | `awx <profile>-sso -- cmd` |
 |---|---|---|
 | Credentials arrive | fetched on demand | env variables in that process |
 | Refresh | automatic | none after ~1 h (`--server` adds refresh) |
 | Works with | anything that reads AWS profiles: CLI, CDK, terraform, SDKs, IDEs | any program, even ones that ignore profiles |
 | Credentials left in env | no | yes, for the command and its children |
-
-Reach for `awx` when a tool ignores profiles, to start a subshell with credentials, or to hand an agent only a narrow
-role: `awx --server acme-agent-sso -- claude`.
 
 Other commands:
 - `aws-vault login -a <profile>-sso`: open the AWS console in the browser
